@@ -1,5 +1,5 @@
 import dash
-from dash import dcc, html
+from dash import dcc, html, dash_table  # Добавили dash_table
 import pandas as pd
 import plotly.express as px
 
@@ -10,7 +10,7 @@ app = dash.Dash(__name__)
 
 # 2. Структура дашборда
 app.layout = html.Div([
-    html.H1("Финансовый дашборд транспортной компании", style={'textAlign': 'center'}),
+    html.H1("Финансовый дашборд транспортной компании (Beta)", style={'textAlign': 'center'}),
     
     html.Label("Выберите период анализа:"),
     dcc.Dropdown(
@@ -27,6 +27,16 @@ app.layout = html.Div([
     dcc.Graph(id='line-chart'),
     dcc.Graph(id='pie-chart'),
     dcc.Graph(id='bar-chart'),
+    
+    # ДОБАВЛЯЕМ 5-Й ЭЛЕМЕНТ: Таблица
+    html.H3("Ключевые финансовые показатели:"),
+    dash_table.DataTable(
+        id='data-table',
+        columns=[{"name": i, "id": i} for i in df.columns],
+        data=df.to_dict('records'),
+        style_table={'overflowX': 'auto'},
+        style_cell={'textAlign': 'left', 'padding': '10px'}
+    )
 ])
 
 # 3. Коллбэк для обновления графиков
@@ -37,13 +47,8 @@ app.layout = html.Div([
     dash.Input('period-dropdown', 'value')
 )
 def update_dashboard(period):
-    # График 1: Линейный
     fig_line = px.line(df, x='Дата', y='Прибыль', title='Динамика доходов и расходов')
-    
-    # График 2: Круговая
     fig_pie = px.pie(df, names='Категория', values='Сумма', title='Структура расходов')
-    
-    # График 3: Гистограмма
     fig_bar = px.bar(df, x='Дата', y='Прибыль', title='Анализ прибыли')
     
     return fig_line, fig_pie, fig_bar
